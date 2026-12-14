@@ -27,16 +27,12 @@ func main() {
 		log.Fatal("database connection failed: ", err)
 	}
 
-	defer func() {
-		if err := db.Close(); err != nil {
-			log.Printf("database close error: %v", err)
-		}
-	}()
+	defer db.Close()
 
 	log.Println("PostgreSQL connection established")
 
 	router := http.NewServeMux()
-	repo := repository.NewMemoryProductRepository()
+	repo := repository.NewPostgresProductRepository(db)
 	productHandler := product.NewHandler(repo)
 
 	router.HandleFunc("GET /health", health.HealthCheck)

@@ -2,30 +2,21 @@ package database
 
 import (
 	"context"
-	"database/sql"
-	"errors"
 	"fmt"
 
-	_ "github.com/jackc/pgx/v5/stdlib"
+	"github.com/jackc/pgx/v5/pgxpool"
 )
 
-func Open(ctx context.Context, dsn string) (*sql.DB, error) {
-	db, err := sql.Open("pgx", dsn)
+func Open(ctx context.Context, dsn string) (*pgxpool.Pool, error) {
+	pool, err := pgxpool.New(ctx, dsn)
 	if err != nil {
 		return nil, fmt.Errorf("open postgres: %w", err)
 	}
 
-	if err := db.PingContext(ctx); err != nil {
-		closeErr := db.Close()
-		if closeErr != nil {
-			return nil, errors.Join(
-				fmt.Errorf("ping postgres: %w", err),
-				fmt.Errorf("close postgres connection: %w", closeErr),
-			)
-		}
-
-		return nil, fmt.Errorf("ping postgress: %w", err)
+	if err := pool.Ping(ctx); err != nil {
+		pool.Close()
+		return nil, fmt.Errorf("ping postgres: %w", err)
 	}
 
-	return db, nil
+	return pool, nil
 }
