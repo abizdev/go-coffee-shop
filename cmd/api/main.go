@@ -9,6 +9,7 @@ import (
 
 	"go-coffe-shop/internal/database"
 	health "go-coffe-shop/internal/handler/health"
+	"go-coffe-shop/internal/handler/order"
 	product "go-coffe-shop/internal/handler/product"
 	"go-coffe-shop/internal/repository"
 )
@@ -33,7 +34,10 @@ func main() {
 
 	router := http.NewServeMux()
 	repo := repository.NewPostgresProductRepository(db)
+	orderRepo := repository.NewPostgresOrderRepository(db)
+
 	productHandler := product.NewHandler(repo)
+	orderHandler := order.NewHandler(orderRepo)
 
 	router.HandleFunc("GET /health", health.HealthCheck)
 
@@ -43,6 +47,10 @@ func main() {
 	router.HandleFunc("POST /products", productHandler.CreateProduct)
 	router.HandleFunc("PUT /products/{id}", productHandler.UpdateProduct)
 	router.HandleFunc("DELETE /products/{id}", productHandler.DeleteProduct)
+
+	// orders
+	router.HandleFunc("GET /orders", orderHandler.GetAllOrders)
+	router.HandleFunc("POST /orders", orderHandler.CreateOrder)
 
 	server := &http.Server{
 		Addr:         ":8080",
