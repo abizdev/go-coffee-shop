@@ -8,4 +8,11 @@ type Order struct {
 	CreatedAt time.Time `json:"created_at"`
 }
 
-type CreateOrder struct{}
+type CreateOrderRequest struct {
+	Items []CreateOrderItemRequest `json:"items"`
+}
+
+type CreateOrderItemRequest struct {
+	ProductID int64 `json:"product_id"`
+	Quantity  int32 `json:"quantity"`
+}

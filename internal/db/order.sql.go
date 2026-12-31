@@ -21,6 +21,36 @@ func (q *Queries) CreateOrder(ctx context.Context) (Order, error) {
 	return i, err
 }
 
+const createOrderItem = `-- name: CreateOrderItem :exec
+insert into order_items (
+  order_id,
+  product_id,
+  product_name,
+  unit_price_cents,
+  quantity
+)
+values ($1, $2, $3, $4, $5)
+`
+
+type CreateOrderItemParams struct {
+	OrderID        int64
+	ProductID      int64
+	ProductName    string
+	UnitPriceCents int64
+	Quantity       int32
+}
+
+func (q *Queries) CreateOrderItem(ctx context.Context, arg CreateOrderItemParams) error {
+	_, err := q.db.Exec(ctx, createOrderItem,
+		arg.OrderID,
+		arg.ProductID,
+		arg.ProductName,
+		arg.UnitPriceCents,
+		arg.Quantity,
+	)
+	return err
+}
+
 const listOrders = `-- name: ListOrders :many
 select id, status, created_at
 from orders

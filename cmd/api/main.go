@@ -50,7 +50,7 @@ func main() {
 
 	// orders
 	router.HandleFunc("GET /orders", orderHandler.GetAllOrders)
-	router.HandleFunc("POST /orders", orderHandler.CreateOrder)
+	router.HandleFunc("POST /orders", orderHandler.CreateWithItems)
 
 	server := &http.Server{
 		Addr:         ":8080",
